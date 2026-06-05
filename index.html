@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ใบกิจกรรมที่ 3.2: AI เรียนรู้อย่างไร</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Sarabun & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Sarabun:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2canvas for DOM-to-image capture -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Smooth transitions */
+        .transition-all {
+            transition: all 0.2s ease-in-out;
+        }
+        
+        /* Premium Print Layout CSS for PDF Export */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
+                font-size: 12px !important;
+            }
+            /* Force exact background colors and gradients during printing */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-border {
+                border: 1px solid #cbd5e1 !important;
+            }
+            .shadow-lg, .shadow-md, .shadow-sm, .shadow-xs {
+                box-shadow: none !important;
+            }
+            .print-p-0 {
+                padding: 0 !important;
+            }
+            
+            /* Convert inputs and textareas to look like plain text for clean printing */
+            input, textarea {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                outline: none !important;
+                box-shadow: none !important;
+                resize: none !important;
+                height: auto !important;
+                overflow: visible !important;
+                display: block !important;
+                width: 100% !important;
+            }
+            
+            /* Custom page breaks to prevent clipping */
+            .page-break {
+                page-break-before: always;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                page-break-inside: auto;
+            }
+            tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            th, td {
+                border: 1px solid #cbd5e1 !important;
+                padding: 8px !important;
+                vertical-align: top !important;
+            }
+            #ai-evaluation-section {
+                display: block !important;
+                page-break-inside: avoid;
+            }
+            #header-score-badge {
+                display: flex !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col antialiased">
+
+    <!-- Top Decorative Header Bar -->
+    <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 h-2.5 w-full no-print"></div>
+
+    <!-- Main Container -->
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-6xl">
+        
+        <div id="capture-area" class="bg-white p-4 md:p-8 rounded-3xl border-0 md:border md:border-slate-200/80 md:shadow-xs print:p-0 print:border-none">
+            
+            <!-- Header Section -->
+            <header class="mb-8 text-center md:text-left flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-b border-slate-200 pb-6 print:pb-3 print:mb-4">
+                <div>
+                    <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-3 py-1.5 rounded-full uppercase tracking-wider print:border print:border-indigo-300">
+                        <i class="fa-solid fa-laptop-code mr-1.5"></i>วิทยาการคำนวณ / เทคโนโลยี AI
+                    </span>
+                    <h1 class="text-2xl md:text-3xl font-bold text-slate-900 mt-2">ใบกิจกรรมที่ 3.2: AI เรียนรู้อย่างไร</h1>
+                    <p class="text-slate-500 mt-1 text-sm md:text-base print:text-[10px]">
+                        ศึกษาและวิเคราะห์หลักการเรียนรู้ของเครื่อง (Machine Learning) จากแอปพลิเคชันจริง
+                    </p>
+                </div>
+                
+                <!-- Quick Progress Tracker & Dynamic Top-Right AI Score Badge -->
+                <div class="flex items-center justify-center md:justify-end gap-3">
+                    <!-- Top-Right AI Grade & Score Badge (Visible on print and on web after evaluation) -->
+                    <div id="header-score-badge" class="hidden flex items-center gap-2.5 bg-gradient-to-r from-indigo-50 to-violet-50 border border-indigo-200 px-4 py-2.5 rounded-xl print:flex print:border-indigo-300 print:bg-white print:shadow-none shadow-sm transition-all">
+                        <div class="text-right">
+                            <span class="text-[10px] text-indigo-600 block uppercase font-bold tracking-widest print:text-[8px]">ผลการประเมิน AI</span>
+                            <span id="header-grade-text" class="font-extrabold text-slate-900 text-sm print:text-[10px]">กำลังประเมิน...</span>
+                        </div>
+                        <div id="header-score-circle" class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-black text-sm border-2 border-indigo-300 print:w-10 print:h-10 print:text-[10px]">
+                            -
+                        </div>
+                    </div>
+
+                    <!-- Web Only Progress Circle -->
+                    <div class="no-print bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                        <div class="text-left">
+                            <div class="text-xs text-slate-400 font-medium uppercase">ความคืบหน้าการตอบ</div>
+                            <div class="text-lg font-bold text-slate-700" id="progress-text">0 / 13 ช่อง</div>
+                        </div>
+                        <div class="relative w-16 h-16 flex items-center justify-center">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle cx="32" cy="32" r="28" stroke="#f1f5f9" stroke-width="6" fill="transparent" />
+                                <circle id="progress-circle" cx="32" cy="32" r="28" stroke="#4f46e5" stroke-width="6" fill="transparent" 
+                                        stroke-dasharray="175.92" stroke-dashoffset="175.92" class="transition-all duration-300" />
+                            </svg>
+                            <span class="absolute text-xs font-bold text-indigo-600" id="progress-percent">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tool Quick Information (Educational Aid) - Always Expanded -->
+            <section class="mb-8 no-print bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-xs">
+                <div class="flex items-center gap-2 font-bold text-amber-950 mb-4 border-b border-amber-250 pb-2">
+                    <i class="fa-solid fa-lightbulb text-amber-600 text-lg"></i>
+                    <span>💡 คำแนะนำและการเข้าถึงโปรแกรมเพื่อศึกษา</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm font-medium">
+                    <!-- AutoDraw -->
+                    <div class="bg-white p-4 rounded-xl border border-amber-100 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="font-bold text-slate-900 flex items-center gap-1.5 mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span> AutoDraw
+                            </div>
+                            <p class="text-slate-600 mb-3 text-xs leading-relaxed">AI เดาภาพวาดด้วยลายเส้นอัจฉริยะแบบเรียลไทม์</p>
+                        </div>
+                        <a href="https://www.autodraw.com" target="_blank" class="w-full text-center px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs transition inline-block">
+                            ลองใช้งานโปรแกรม <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i>
+                        </a>
+                    </div>
+                    <!-- Voice Notes -->
+                    <div class="bg-white p-4 rounded-xl border border-amber-100 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="font-bold text-slate-900 flex items-center gap-1.5 mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Voice Notes/Pro
+                            </div>
+                            <p class="text-slate-600 mb-3 text-xs leading-relaxed">แปลงเสียงพูดให้กลายเป็นข้อความตัวอักษรทันที</p>
+                        </div>
+                        <span class="w-full text-center px-3 py-1.5 bg-slate-50 text-slate-500 font-semibold rounded-lg text-xs italic block border border-slate-200">
+                            ค้นหาบน Google Play / App Store
+                        </span>
+                    </div>
+                    <!-- Google Translate -->
+                    <div class="bg-white p-4 rounded-xl border border-amber-100 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="font-bold text-slate-900 flex items-center gap-1.5 mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Google Translate
+                            </div>
+                            <p class="text-slate-600 mb-3 text-xs leading-relaxed">ระบบแปลภาษา ค้นหาคำศัพท์ และออกเสียงจำลอง</p>
+                        </div>
+                        <a href="https://translate.google.com" target="_blank" class="w-full text-center px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs transition inline-block">
+                            ลองใช้งานโปรแกรม <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i>
+                        </a>
+                    </div>
+                    <!-- Luxand -->
+                    <div class="bg-white p-4 rounded-xl border border-amber-100 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="font-bold text-slate-900 flex items-center gap-1.5 mb-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Luxand FaceSDK
+                            </div>
+                            <p class="text-slate-600 mb-3 text-xs leading-relaxed">เทคโนโลยีจดจำและวิเคราะห์ใบหน้า เพศ อายุ อารมณ์</p>
+                        </div>
+                        <a href="https://www.luxand.com" target="_blank" class="w-full text-center px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs transition inline-block">
+                            ลองใช้งานโปรแกรม <i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Student Information Card -->
+            <section class="bg-slate-50/50 rounded-2xl border border-slate-200 p-6 mb-8 print:p-0 print:border-none print:bg-white print:mb-4">
+                <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3 print:pb-1">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-users text-indigo-500"></i>
+                        <span>ข้อมูลสมาชิกกลุ่ม</span>
+                    </h2>
+                    <div class="no-print flex gap-2">
+                        <button type="button" onclick="adjustMemberCount(1)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-100 transition flex items-center gap-1">
+                            <i class="fa-solid fa-plus text-indigo-600"></i> เพิ่มสมาชิก
+                        </button>
+                        <button type="button" onclick="adjustMemberCount(-1)" class="px-2.5 py-1 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-100 transition flex items-center gap-1">
+                            <i class="fa-solid fa-minus"></i> ลดสมาชิก
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Group Classroom Selection Field -->
+                <div class="mb-4 bg-white p-4 rounded-xl border border-slate-200/80 flex items-center gap-2 print:p-1 print:border-none">
+                    <i class="fa-solid fa-graduation-cap text-indigo-500 no-print"></i>
+                    <span class="text-sm font-bold text-slate-700 print:text-[11px]">นักเรียนชั้นมัธยมศึกษาปีที่ 6 /</span>
+                    <input type="text" id="class-room" placeholder="ระบุห้อง เช่น 1" class="w-24 bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-bold text-center focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6 print:w-12" />
+                    <span class="text-xs text-slate-400 no-print">(ระบุห้องเรียนสำหรับใช้ร่วมกันทั้งกลุ่ม)</span>
+                </div>
+
+                <!-- Members Input Grid -->
+                <div id="members-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Member Row Template 1 -->
+                    <div class="member-row flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200/80 print:p-1 print:border-none" data-id="1">
+                        <span class="text-slate-400 font-bold text-sm w-6 text-center print:text-xs">1.</span>
+                        <div class="flex-grow grid grid-cols-4 gap-2">
+                            <div class="col-span-3">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider print:hidden">ชื่อ-นามสกุล</label>
+                                <input type="text" placeholder="ชื่อ-นามสกุล สมาชิกคนที่ 1" class="member-name w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6">
+                            </div>
+                            <div class="col-span-1">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider print:hidden">เลขที่</label>
+                                <input type="number" placeholder="เลขที่" class="member-no w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Member Row Template 2 -->
+                    <div class="member-row flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200/80 print:p-1 print:border-none" data-id="2">
+                        <span class="text-slate-400 font-bold text-sm w-6 text-center print:text-xs">2.</span>
+                        <div class="flex-grow grid grid-cols-4 gap-2">
+                            <div class="col-span-3">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider print:hidden">ชื่อ-นามสกุล</label>
+                                <input type="text" placeholder="ชื่อ-นามสกุล สมาชิกคนที่ 2" class="member-name w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6">
+                            </div>
+                            <div class="col-span-1">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider print:hidden">เลขที่</label>
+                                <input type="number" placeholder="เลขที่" class="member-no w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Member Row Template 3 -->
+                    <div class="member-row flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200/80 print:p-1 print:border-none" data-id="3">
+                        <span class="text-slate-400 font-bold text-sm w-6 text-center print:text-xs">3.</span>
+                        <div class="flex-grow grid grid-cols-4 gap-2">
+                            <div class="col-span-3">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider print:hidden">ชื่อ-นามสกุล</label>
+                                <input type="text" placeholder="ชื่อ-นามสกุล สมาชิกคนที่ 3" class="member-name w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6">
+                            </div>
+                            <div class="col-span-1">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider print:hidden">เลขที่</label>
+                                <input type="number" placeholder="เลขที่" class="member-no w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Member Row Template 4 -->
+                    <div class="member-row flex items-center gap-2 bg-white p-3 rounded-xl border border-slate-200/80 print:p-1 print:border-none" data-id="4">
+                        <span class="text-slate-400 font-bold text-sm w-6 text-center print:text-xs">4.</span>
+                        <div class="flex-grow grid grid-cols-4 gap-2">
+                            <div class="col-span-3">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider print:hidden">ชื่อ-นามสกุล</label>
+                                <input type="text" placeholder="ชื่อ-นามสกุล สมาชิกคนที่ 4" class="member-name w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6">
+                            </div>
+                            <div class="col-span-1">
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider print:hidden">เลขที่</label>
+                                <input type="number" placeholder="เลขที่" class="member-no w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition print:border-b print:border-t-0 print:border-l-0 print:border-r-0 print:rounded-none print:p-0 print:text-xs print:h-6">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Worksheet Main Table -->
+            <section class="bg-white rounded-2xl border border-slate-200 overflow-hidden mb-8 print:border-none print:mb-4">
+                <div class="bg-gradient-to-r from-slate-50 to-slate-100 px-6 py-4 border-b border-slate-200 flex items-center justify-between print:hidden">
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-table text-indigo-500"></i>
+                        <span>ตารางวิเคราะห์ความสามารถและการเรียนรู้ของโปรแกรม AI</span>
+                    </h2>
+                    <span class="text-xs text-slate-500 italic"><i class="fa-regular fa-floppy-disk mr-1"></i>บันทึกข้อมูลอัตโนมัติ</span>
+                </div>
+
+                <!-- Responsive Mobile Matrix Alert -->
+                <div class="no-print block md:hidden bg-indigo-50 text-indigo-900 px-4 py-3 text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span>หน้าจอเล็ก: ระบบจัดรูปการกรอกข้อมูลอย่างยืดหยุ่นเพื่อให้อ่านง่ายขึ้นครับ!</span>
+                </div>
+
+                <!-- Standard Table Layout for Desktop / Print -->
+                <div class="hidden md:block overflow-x-auto print:block">
+                    <table class="w-full border-collapse text-left text-sm print:text-[10px]">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700 text-xs font-bold uppercase tracking-wider print:bg-slate-100">
+                                <th class="py-4 px-4 w-1/5 border-r border-slate-200 print:border-r print:border-slate-300">ประเด็นการวิเคราะห์</th>
+                                <th class="py-4 px-4 w-1/5 border-r border-slate-200 print:border-r print:border-slate-300">
+                                    <div class="flex items-center gap-1.5 text-indigo-900">
+                                        <i class="fa-solid fa-pen-ruler"></i> autodraw
+                                    </div>
+                                </th>
+                                <th class="py-4 px-4 w-1/5 border-r border-slate-200 print:border-r print:border-slate-300">
+                                    <div class="flex items-center gap-1.5 text-indigo-900">
+                                        <i class="fa-solid fa-microphone"></i> Voice Notes
+                                    </div>
+                                </th>
+                                <th class="py-4 px-4 w-1/5 border-r border-slate-200 print:border-r print:border-slate-300">
+                                    <div class="flex items-center gap-1.5 text-indigo-900">
+                                        <i class="fa-solid fa-language"></i> Google Translate
+                                    </div>
+                                </th>
+                                <th class="py-4 px-4 w-1/5">
+                                    <div class="flex items-center gap-1.5 text-indigo-900">
+                                        <i class="fa-solid fa-face-smile"></i> Luxand
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 print:divide-slate-300">
+                            <!-- Row 1: ความสามารถของโปรแกรม -->
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-4 px-4 font-bold text-slate-900 bg-slate-50/50 border-r border-slate-200 print:border-r print:border-slate-300 print:bg-slate-50">
+                                    1. ความสามารถของโปรแกรม
+                                    <span class="block text-xs text-slate-400 font-normal mt-1 print:hidden">แอปทำหน้าที่อะไร ทำอะไรได้บ้างเป็นจุดเด่น?</span>
+                                </td>
+                                <!-- AutoDraw -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-cap-autodraw" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Voice Notes -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-cap-voice" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Google Translate -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-cap-translate" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Luxand -->
+                                <td class="p-3 align-top">
+                                    <textarea id="cell-cap-luxand" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                            </tr>
+
+                            <!-- Row 2: การเรียนรู้ของเครื่อง -->
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-4 px-4 font-bold text-slate-900 bg-slate-50/50 border-r border-slate-200 print:border-r print:border-slate-300 print:bg-slate-50">
+                                    2. การเรียนรู้ของเครื่องจากข้อมูลเข้า/ข้อมูลออก
+                                    <span class="block text-xs text-slate-400 font-normal mt-1 print:hidden">อะไรคือข้อมูลเข้า (Input) และอะไรคือข้อมูลออก (Output) ที่ใช้เรียนรู้?</span>
+                                </td>
+                                <!-- AutoDraw -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-learn-autodraw" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Voice Notes -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-learn-voice" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Google Translate -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-learn-translate" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Luxand -->
+                                <td class="p-3 align-top">
+                                    <textarea id="cell-learn-luxand" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                            </tr>
+
+                            <!-- Row 3: ประโยชน์ในชีวิตประจำวัน -->
+                            <tr class="hover:bg-slate-50/50 transition">
+                                <td class="py-4 px-4 font-bold text-slate-900 bg-slate-50/50 border-r border-slate-200 print:border-r print:border-slate-300 print:bg-slate-50">
+                                    3. ประโยชน์สำหรับชีวิตประจำวัน
+                                    <span class="block text-xs text-slate-400 font-normal mt-1 print:hidden">เราจะนำโปรแกรมนี้ไปประยุกต์แก้ปัญหาหรือใช้งานในด้านใดบ้าง?</span>
+                                </td>
+                                <!-- AutoDraw -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-use-autodraw" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Voice Notes -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-use-voice" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Google Translate -->
+                                <td class="p-3 border-r border-slate-200 print:border-r print:border-slate-300 align-top">
+                                    <textarea id="cell-use-translate" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                                <!-- Luxand -->
+                                <td class="p-3 align-top">
+                                    <textarea id="cell-use-luxand" class="worksheet-input w-full min-h-[140px] p-2 bg-transparent text-slate-700 rounded-lg focus:bg-slate-50 focus:ring-1 focus:ring-indigo-500 focus:outline-none transition resize-none text-xs" placeholder="พิมพ์คำตอบที่นี่..."></textarea>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile App Cards (Only small screens) -->
+                <div class="md:hidden block p-4 space-y-6 print:hidden">
+                    <!-- autodraw Card -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                        <div class="bg-indigo-600 text-white px-4 py-2 font-bold flex items-center justify-between">
+                            <span>1. Autodraw</span>
+                            <i class="fa-solid fa-pen-ruler"></i>
+                        </div>
+                        <div class="p-4 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">ความสามารถของโปรแกรม</label>
+                                <textarea id="mobile-cap-autodraw" oninput="syncMobileInput('cap-autodraw', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">การเรียนรู้จากข้อมูลเข้า/ข้อมูลออก</label>
+                                <textarea id="mobile-learn-autodraw" oninput="syncMobileInput('learn-autodraw', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">ประโยชน์สำหรับชีวิตประจำวัน</label>
+                                <textarea id="mobile-use-autodraw" oninput="syncMobileInput('use-autodraw', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Voice Notes Card -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                        <div class="bg-indigo-600 text-white px-4 py-2 font-bold flex items-center justify-between">
+                            <span>2. Voice Notes</span>
+                            <i class="fa-solid fa-microphone"></i>
+                        </div>
+                        <div class="p-4 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">ความสามารถของโปรแกรม</label>
+                                <textarea id="mobile-cap-voice" oninput="syncMobileInput('cap-voice', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">การเรียนรู้จากข้อมูลเข้า/ข้อมูลออก</label>
+                                <textarea id="mobile-learn-voice" oninput="syncMobileInput('learn-voice', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">ประโยชน์สำหรับชีวิตประจำวัน</label>
+                                <textarea id="mobile-use-voice" oninput="syncMobileInput('use-voice', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Google Translate Card -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                        <div class="bg-indigo-600 text-white px-4 py-2 font-bold flex items-center justify-between">
+                            <span>3. Google Translate</span>
+                            <i class="fa-solid fa-language"></i>
+                        </div>
+                        <div class="p-4 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">ความสามารถของโปรแกรม</label>
+                                <textarea id="mobile-cap-translate" oninput="syncMobileInput('cap-translate', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">การเรียนรู้จากข้อมูลเข้า/ข้อมูลออก</label>
+                                <textarea id="mobile-learn-translate" oninput="syncMobileInput('learn-translate', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">ประโยชน์สำหรับชีวิตประจำวัน</label>
+                                <textarea id="mobile-use-translate" oninput="syncMobileInput('use-translate', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Luxand Card -->
+                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-xs">
+                        <div class="bg-indigo-600 text-white px-4 py-2 font-bold flex items-center justify-between">
+                            <span>4. Luxand</span>
+                            <i class="fa-solid fa-face-smile"></i>
+                        </div>
+                        <div class="p-4 space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">ความสามารถของโปรแกรม</label>
+                                <textarea id="mobile-cap-luxand" oninput="syncMobileInput('cap-luxand', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">การเรียนรู้จากข้อมูลเข้า/ข้อมูลออก</label>
+                                <textarea id="mobile-learn-luxand" oninput="syncMobileInput('learn-luxand', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">ประโยชน์สำหรับชีวิตประจำวัน</label>
+                                <textarea id="mobile-use-luxand" oninput="syncMobileInput('use-luxand', this.value)" class="w-full h-24 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:ring-1 focus:ring-indigo-500" placeholder="คำตอบ..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page break for printed output if content is long -->
+            <div class="page-break"></div>
+
+            <!-- Concluding Question Section -->
+            <section class="bg-white rounded-2xl border border-slate-200 p-6 mb-8 print:p-0 print:border-none print:mb-4">
+                <h3 class="text-base md:text-lg font-bold text-slate-900 flex items-center gap-2 mb-3">
+                    <span class="bg-indigo-500 text-white w-7 h-7 rounded-lg inline-flex items-center justify-center font-bold text-sm">💡</span>
+                    <span>คำถามสรุปความคิดรวบยอด</span>
+                </h3>
+                <p class="text-slate-700 font-semibold mb-4 text-sm md:text-base leading-relaxed">
+                    จากกิจกรรมข้างต้น นักเรียนคิดว่าปัญญาประดิษฐ์ หรือ AI คืออะไร และมีหลักการทำงานอย่างไร?
+                </p>
+                <textarea id="cell-conclude" class="worksheet-input w-full min-h-[150px] p-4 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none text-slate-700 transition leading-relaxed text-sm print:bg-white print:border-b print:rounded-none print:p-0 print:min-h-[120px]" placeholder="พิมพ์สรุปแนวคิดของกลุ่มที่นี่ร่วมกัน... (ใบงานจะขยายความสูงตามคำตอบของคุณครูหรือนักเรียน)"></textarea>
+            </section>
+
+            <!-- Dynamic AI Teacher Evaluation Section -->
+            <section id="ai-evaluation-section" class="mb-8 hidden">
+                <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white rounded-2xl p-6 shadow-lg border border-indigo-950">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-indigo-800 pb-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-indigo-500/20 text-indigo-300 w-12 h-12 rounded-xl flex items-center justify-center text-xl shadow-inner border border-indigo-500/30">
+                                <i class="fa-solid fa-robot"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-lg text-indigo-100 flex items-center gap-2">
+                                    <span>รายงานประเมินและตรวจคำตอบโดย AI</span>
+                                    <span class="bg-emerald-500 text-emerald-950 font-extrabold text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider no-print">เสร็จสิ้นแล้ว</span>
+                                </h3>
+                                <p class="text-xs text-indigo-300">วิเคราะห์เนื้อหาเชิงลึกตามหลักสูตรวิทยาการคอมพิวเตอร์ ม.6</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Score Circle Badge -->
+                        <div class="flex items-center gap-3 bg-slate-950/50 px-4 py-2 rounded-xl border border-indigo-850">
+                            <div class="text-right">
+                                <span class="text-[10px] text-indigo-400 block uppercase font-bold">ระดับประเมิน</span>
+                                <span id="ai-grade-badge" class="font-bold text-emerald-300 text-sm">กำลังคำนวณ...</span>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-indigo-800 flex items-center justify-center font-extrabold text-lg text-white border-2 border-indigo-500" id="ai-score-badge">
+                                -/100
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Teacher Feedback Block -->
+                    <div class="mb-6 bg-slate-950/30 p-4 rounded-xl border border-indigo-850">
+                        <h4 class="text-sm font-bold text-indigo-300 flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-comment-dots"></i>
+                            <span>ความเห็นภาพรวมจากครู AI:</span>
+                        </h4>
+                        <p id="ai-overall-comment" class="text-slate-200 text-sm leading-relaxed italic">
+                            "กดปุ่ม 'ตรวจการบ้านด้วย AI' ด้านล่าง เพื่อให้คุณครู AI ประเมินเนื้อหา คำศัพท์เฉพาะทางวิทยาศาสตร์คอมพิวเตอร์ และความสมบูรณ์ของแนวคิดปัญญาประดิษฐ์ให้คุณทันที!"
+                        </p>
+                    </div>
+
+                    <!-- Individual App breakdown checklist -->
+                    <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-square-poll-vertical"></i>
+                        <span>ผลการประเมินแยกรายหัวข้อ</span>
+                    </h4>
+                    <div id="ai-evaluations-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div class="p-4 bg-slate-950/10 rounded-xl border border-indigo-900/40 text-xs text-indigo-300 flex items-center justify-center h-24">
+                            ยังไม่มีข้อมูลการประเมิน
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Submit/Save Area for Completed & Qualified Score -->
+            <div id="submit-section" class="hidden no-print mb-8 p-5 bg-emerald-50 border border-emerald-200 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-center gap-3.5">
+                    <span class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center font-bold text-2xl shadow-xs">🎉</span>
+                    <div class="text-left">
+                        <h4 class="font-bold text-emerald-900 text-base flex items-center gap-2">
+                            <span>ผ่านเกณฑ์การประเมินแล้ว!</span>
+                            <span class="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-0.5 rounded-full font-bold uppercase">ผ่านเกณฑ์ (80 คะแนนขึ้นไป)</span>
+                        </h4>
+                        <p id="submit-score-text" class="text-xs text-emerald-700 mt-0.5">กลุ่มของนักเรียนทำตามเกณฑ์ครบถ้วน 100% และได้รับคะแนนผ่านเกณฑ์ที่กำหนดแล้ว สามารถเลือกเซฟใบงานเป็นรูปภาพเพื่อบันทึกส่งงานคุณครูได้เลยครับ</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <button type="button" onclick="captureAndShowSubmitModal()" class="w-full sm:w-auto px-5 py-3 bg-emerald-600 hover:bg-emerald-500 hover:shadow-lg text-white font-extrabold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-xs">
+                        <i class="fa-solid fa-file-image"></i> บันทึกส่งงาน (รูปภาพ PNG)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Criteria Warning Box -->
+            <div id="criteria-warning-section" class="no-print mb-8 p-5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-xs">
+                <span id="criteria-warning-icon" class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-bold text-xl shadow-xs shrink-0">
+                    <i class="fa-solid fa-pen-clip"></i>
+                </span>
+                <div class="text-left">
+                    <h4 class="font-bold text-amber-900 text-base" id="criteria-warning-title">สถานะความพร้อมในการส่งงาน</h4>
+                    <p class="text-xs text-amber-700 mt-0.5" id="criteria-warning-desc">กรุณากรอกคำตอบให้ครบทุกช่องเพื่อให้คุณครู AI ตรวจประเมิน</p>
+                </div>
+            </div>
+
+        </div> <!-- End of Capture Area wrapper -->
+
+        <!-- Action Buttons (AI, Clear) -->
+        <div class="no-print flex flex-col md:flex-row gap-4 justify-between items-center bg-slate-900 p-5 rounded-2xl shadow-md text-white mt-4">
+            <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+                <div class="text-left">
+                    <span class="text-xs text-slate-400 block">สถานะงาน</span>
+                    <span class="text-sm font-semibold text-emerald-300">บันทึกอัตโนมัติเรียบร้อย</span>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap gap-3 w-full md:w-auto justify-end">
+                <button type="button" onclick="askClearDraftConfirmation()" class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-red-950 hover:text-red-200 transition-all flex items-center justify-center gap-2 border border-slate-700">
+                    <i class="fa-solid fa-trash-can"></i> ล้างข้อมูลใหม่
+                </button>
+                <button type="button" id="btn-ai-evaluate" onclick="evaluateAnswersWithAI()" class="px-5 py-2.5 text-xs font-bold rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white transition-all shadow-md flex items-center justify-center gap-2 border border-indigo-500">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> ตรวจการบ้านด้วย AI
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="no-print text-center py-6 text-xs text-slate-400 border-t border-slate-200 bg-white mt-12">
+        <p>© ใบงานกลุ่ม 3.2 สื่อการเรียนรู้ออนไลน์สำหรับนักเรียนและครูยุคใหม่ พร้อมระบบตรวจคำตอบ AI อัจฉริยะ</p>
+    </footer>
+
+    <!-- Custom Feedback Alert Overlay Modal -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl transform transition-transform scale-95 duration-200 text-center">
+            <div id="modal-icon-container" class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center">
+                <!-- Icon injected dynamically -->
+            </div>
+            <h3 id="modal-title" class="text-lg font-bold text-slate-900"></h3>
+            <p id="modal-message" class="text-sm text-slate-500 mt-2 mb-6"></p>
+            <div id="modal-buttons" class="flex gap-2">
+                <button id="modal-primary-btn" onclick="closeModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-xl transition text-sm">
+                    ตกลง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Preview & Download Modal -->
+    <div id="image-preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl flex flex-col h-[90vh]">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-image text-indigo-600"></i>
+                    <span>ภาพพรีวิวใบงานสำหรับบันทึกส่งครู (ข้อความถูกจัดเรียงสมบูรณ์แล้ว)</span>
+                </h3>
+                <button onclick="closeImageModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            <!-- Scrollable Image Container -->
+            <div class="flex-grow overflow-auto bg-slate-100 rounded-xl p-4 flex justify-center items-start mb-4 border border-slate-200">
+                <img id="captured-worksheet-image" class="max-w-full shadow-lg border border-slate-300 rounded-lg bg-white" src="" alt="ภาพใบกิจกรรม">
+            </div>
+            <!-- Actions -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-end border-t border-slate-100 pt-3">
+                <button type="button" onclick="closeImageModal()" class="px-4 py-2.5 text-xs font-semibold rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 transition">
+                    ปิดหน้าต่าง
+                </button>
+                <a id="btn-download-image" href="#" download="ใบกิจกรรม_AI_เรียนรู้อย่างไร.png" class="px-5 py-2.5 text-xs font-bold rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> ดาวน์โหลดรูปภาพใบงาน (.png)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ระบบบริหารหน้าต่างเก็บความจำ (survives sandbox soft reload & resize resets)
+        const WindowNameStorage = {
+            get: function() {
+                try {
+                    const name = window.name;
+                    if (name && name.startsWith('ai-worksheet-data:')) {
+                        return JSON.parse(name.substring('ai-worksheet-data:'.length));
+                    }
+                } catch (e) {
+                    console.warn("WindowNameStorage: Read failed", e);
+                }
+                return {};
+            },
+            set: function(data) {
+                try {
+                    window.name = 'ai-worksheet-data:' + JSON.stringify(data);
+                } catch (e) {
+                    console.warn("WindowNameStorage: Write failed", e);
+                }
+            }
+        };
+
+        // ระบบบริหารหน่วยความจำสำรอง 3 ชั้นอัจฉริยะ (Survives sandboxed Iframe environments perfectly)
+        const StorageManager = {
+            fallbackStore: {},
+            
+            init: function() {
+                // อัปเดตข้อมูลเก่าที่กู้คืนได้จาก window.name ทันทีเมื่อหน้าเว็บโหลด
+                try {
+                    const windowData = WindowNameStorage.get();
+                    this.fallbackStore = { ...this.fallbackStore, ...windowData };
+                } catch (e) {}
+            },
+            
+            setItem: function(key, value) {
+                try {
+                    localStorage.setItem(key, value);
+                } catch (e) {
+                    try {
+                        sessionStorage.setItem(key, value);
+                    } catch (err) {}
+                }
+                
+                this.fallbackStore[key] = value;
+                WindowNameStorage.set(this.fallbackStore);
+            },
+            
+            getItem: function(key) {
+                try {
+                    const val = localStorage.getItem(key);
+                    if (val !== null) return val;
+                } catch (e) {}
+                
+                try {
+                    const sessionVal = sessionStorage.getItem(key);
+                    if (sessionVal !== null) return sessionVal;
+                } catch (e) {}
+                
+                if (this.fallbackStore[key] !== undefined) {
+                    return this.fallbackStore[key];
+                }
+                
+                const windowData = WindowNameStorage.get();
+                if (windowData && windowData[key] !== undefined) {
+                    this.fallbackStore[key] = windowData[key];
+                    return windowData[key];
+                }
+                
+                return null;
+            },
+            
+            removeItem: function(key) {
+                try {
+                    localStorage.removeItem(key);
+                } catch (e) {}
+                try {
+                    sessionStorage.removeItem(key);
+                } catch (e) {}
+                delete this.fallbackStore[key];
+                WindowNameStorage.set(this.fallbackStore);
+            },
+            
+            clear: function() {
+                try {
+                    localStorage.clear();
+                } catch (e) {}
+                try {
+                    sessionStorage.clear();
+                } catch (e) {}
+                this.fallbackStore = {};
+                try {
+                    window.name = "";
+                } catch (e) {}
+            }
+        };
+
+        // รายการกุญแจข้อมูลในใบงาน
+        const inputKeys = [
+            'cap-autodraw', 'cap-voice', 'cap-translate', 'cap-luxand',
+            'learn-autodraw', 'learn-voice', 'learn-translate', 'learn-luxand',
+            'use-autodraw', 'use-voice', 'use-translate', 'use-luxand',
+            'conclude'
+        ];
+
+        // ฟังก์ชันปรับขนาดความสูงกล่องพิมพ์อัจฉริยะ (ห้ามยุบตัวเป็น 0px เมื่อถูกซ่อนอยู่เบื้องหลัง)
+        function adjustTextareaHeight(textarea) {
+            if (!textarea) return;
+            
+            // หากกล่องถูกซ่อนชั่วคราวจากการสลับ Breakpoint ห้ามสแกน ScrollHeight เผื่อได้ 0px
+            if (textarea.offsetWidth === 0 && textarea.offsetHeight === 0) {
+                textarea.style.height = ""; // ใช้ CSS Default คืนสิทธิ์
+                return;
+            }
+            
+            textarea.style.height = 'auto';
+            const scrollHeight = textarea.scrollHeight;
+            if (scrollHeight > 0) {
+                textarea.style.height = scrollHeight + 'px';
+            } else {
+                textarea.style.height = "";
+            }
+        }
+
+        // เมื่อดาวน์โหลดหน้าเว็บเสร็จสมบูรณ์
+        window.onload = function() {
+            StorageManager.init(); // กู้คืนหน่วยความจำถาวรแบบพิเศษเป็นลำดับแรกสุด
+            loadDraft();
+            updateProgress();
+            updateCriteriaStatus();
+            
+            // ดักการป้อนข้อมูลมุมมองเดสก์ท็อป
+            inputKeys.forEach(key => {
+                const el = document.getElementById('cell-' + key);
+                if (el) {
+                    el.addEventListener('input', function() {
+                        saveData(key, this.value);
+                        // ซิงก์ไปยังเวอร์ชันมือถือทันที
+                        const mobileEl = document.getElementById('mobile-' + key);
+                        if (mobileEl) {
+                            mobileEl.value = this.value;
+                            adjustTextareaHeight(mobileEl);
+                        }
+                        adjustTextareaHeight(this);
+                        updateProgress();
+                        updateCriteriaStatus();
+                    });
+                }
+            });
+
+            // ดักการทำงานกล่องข้อความทั้งหมดและกำหนดความยืดหยุ่นอัตโนมัติ
+            const allTextareas = document.querySelectorAll('textarea');
+            allTextareas.forEach(textarea => {
+                textarea.addEventListener('input', function() {
+                    adjustTextareaHeight(this);
+                });
+                adjustTextareaHeight(textarea);
+            });
+
+            // ดักจับรายชื่อสมาชิกและเลขที่
+            document.querySelectorAll('.member-name, .member-no').forEach((el) => {
+                el.addEventListener('input', function() {
+                    saveStudentsState();
+                    updateCriteriaStatus();
+                });
+            });
+
+            // ดักจับการเลือกห้องเรียน
+            const classInput = document.getElementById('class-room');
+            if (classInput) {
+                classInput.addEventListener('input', function() {
+                    StorageManager.setItem('ai-learn-worksheet-classroom', this.value);
+                    updateCriteriaStatus();
+                });
+            }
+        };
+
+        // ตัวดักการย่อขยายหน้าต่างเบราว์เซอร์ เพื่อกางความสูงข้อมูลออกมาใหม่อย่างเสถียร
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                document.querySelectorAll('textarea').forEach(textarea => {
+                    adjustTextareaHeight(textarea);
+                });
+            }, 100); // ดีเลย์สั้น ๆ ป้องกันการแย่งทรัพยากรเบราว์เซอร์
+        });
+
+        // ตรวจสอบความถูกต้องรายชื่อสมาชิกกลุ่มแบบละเอียด
+        function isMemberInfoComplete() {
+            const classRoom = (document.getElementById('class-room')?.value || '').trim();
+            if (classRoom === '') return false;
+
+            const visibleRows = Array.from(document.querySelectorAll('.member-row')).filter(r => !r.classList.contains('hidden'));
+            if (visibleRows.length === 0) return false;
+
+            let allFilled = true;
+            visibleRows.forEach(row => {
+                const name = (row.querySelector('.member-name')?.value || '').trim();
+                const no = (row.querySelector('.member-no')?.value || '').trim();
+                if (name === '' || no === '') {
+                    allFilled = false;
+                }
+            });
+            return allFilled;
+        }
+
+        // บันทึกเนื้อหาข้อมูลช่องคำตอบ
+        function saveData(key, value) {
+            StorageManager.setItem('ai-learn-worksheet-' + key, value);
+        }
+
+        // บันทึกสถานะชื่อและเลขที่นักเรียน
+        function saveStudentsState() {
+            const students = [];
+            document.querySelectorAll('.member-row').forEach(row => {
+                students.push({
+                    id: row.getAttribute('data-id'),
+                    name: row.querySelector('.member-name').value,
+                    no: row.querySelector('.member-no').value,
+                    visible: !row.classList.contains('hidden')
+                });
+            });
+            StorageManager.setItem('ai-learn-worksheet-members', JSON.stringify(students));
+        }
+
+        // ซิงก์เนื้อหาข้อมูลเวอร์ชันหน้าจอมือถือมาหาเดสก์ท็อปแบบเรียลไทม์
+        function syncMobileInput(key, value) {
+            saveData(key, value);
+            const desktopEl = document.getElementById('cell-' + key);
+            if (desktopEl) {
+                desktopEl.value = value;
+                adjustTextareaHeight(desktopEl);
+            }
+            updateProgress();
+            updateCriteriaStatus();
+        }
+
+        // ดึงรายงานและเนื้อหาร่างเดิมกลับมาแสดงผลให้สวยงาม
+        function loadDraft() {
+            inputKeys.forEach(key => {
+                const savedVal = StorageManager.getItem('ai-learn-worksheet-' + key);
+                if (savedVal !== null) {
+                    const desktopEl = document.getElementById('cell-' + key);
+                    const mobileEl = document.getElementById('mobile-' + key);
+                    if (desktopEl) {
+                        desktopEl.value = savedVal;
+                    }
+                    if (mobileEl) {
+                        mobileEl.value = savedVal;
+                    }
+                }
+            });
+
+            const savedClass = StorageManager.getItem('ai-learn-worksheet-classroom');
+            if (savedClass !== null) {
+                const classInput = document.getElementById('class-room');
+                if (classInput) classInput.value = savedClass;
+            }
+
+            const savedMembers = StorageManager.getItem('ai-learn-worksheet-members');
+            if (savedMembers) {
+                try {
+                    const members = JSON.parse(savedMembers);
+                    members.forEach(m => {
+                        const row = document.querySelector(`.member-row[data-id="${m.id}"]`);
+                        if (row) {
+                            row.querySelector('.member-name').value = m.name;
+                            row.querySelector('.member-no').value = m.no;
+                            if (m.visible === false) {
+                                row.classList.add('hidden');
+                            } else {
+                                row.classList.remove('hidden');
+                            }
+                        }
+                    });
+                } catch (e) {
+                    console.error("Error loading members state", e);
+                }
+            }
+
+            const savedEvaluation = StorageManager.getItem('ai-learn-worksheet-evaluation-result');
+            if (savedEvaluation) {
+                try {
+                    const evalResult = JSON.parse(savedEvaluation);
+                    renderEvaluationResults(evalResult);
+                } catch (e) {
+                    console.error("Error parsing saved evaluation", e);
+                }
+            }
+
+            // คำนวณความสูงเมื่อโหลดร่างข้อมูลเสร็จสิ้น
+            setTimeout(() => {
+                document.querySelectorAll('textarea').forEach(textarea => {
+                    adjustTextareaHeight(textarea);
+                });
+            }, 100);
+        }
+
+        // นับความคืบหน้าการตอบ 13 ช่องข้อมูล
+        function updateProgress() {
+            let filledCount = 0;
+            inputKeys.forEach(key => {
+                const val = StorageManager.getItem('ai-learn-worksheet-' + key) || '';
+                if (val.trim() !== '') {
+                    filledCount++;
+                }
+            });
+
+            const total = inputKeys.length;
+            const percent = Math.round((filledCount / total) * 100);
+
+            document.getElementById('progress-text').innerText = `${filledCount} / ${total} ช่อง`;
+            document.getElementById('progress-percent').innerText = `${percent}%`;
+
+            const circle = document.getElementById('progress-circle');
+            const circumference = 2 * Math.PI * 28; 
+            const offset = circumference - (percent / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        // ระบบตัดสินเงื่อนไขในการแสดงปุ่มและแบนเนอร์ต่าง ๆ ของกิจกรรม
+        function updateCriteriaStatus() {
+            let filledCount = 0;
+            inputKeys.forEach(key => {
+                const val = (StorageManager.getItem('ai-learn-worksheet-' + key) || '').trim();
+                if (val !== '') {
+                    filledCount++;
+                }
+            });
+            
+            const total = inputKeys.length;
+            const missingCount = total - filledCount;
+
+            let evalData = null;
+            const savedEvaluation = StorageManager.getItem('ai-learn-worksheet-evaluation-result');
+            if (savedEvaluation) {
+                try {
+                    evalData = JSON.parse(savedEvaluation);
+                } catch (e) {
+                    console.error("Error parsing saved evaluation state", e);
+                }
+            }
+
+            const headerGradeText = document.getElementById('header-grade-text');
+            const headerBadge = document.getElementById('header-score-badge');
+            const submitSec = document.getElementById('submit-section');
+            const warningSec = document.getElementById('criteria-warning-section');
+            const warningTitle = document.getElementById('criteria-warning-title');
+            const warningDesc = document.getElementById('criteria-warning-desc');
+            const warningIcon = document.getElementById('criteria-warning-icon');
+
+            const membersOk = isMemberInfoComplete();
+
+            if (filledCount < total) {
+                submitSec.classList.add('hidden');
+                warningSec.classList.remove('hidden');
+
+                warningSec.className = "no-print mb-8 p-5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-xs";
+                warningIcon.className = "w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-bold text-xl shadow-xs shrink-0";
+                warningIcon.innerHTML = '<i class="fa-solid fa-pen-clip"></i>';
+                
+                warningTitle.innerText = "ยังตอบคำถามไม่ครบถ้วน";
+                warningTitle.className = "font-bold text-amber-900 text-base";
+                warningDesc.innerText = `นักเรียนตอบคำถามไปแล้ว ${filledCount} / ${total} ช่อง (ยังขาดอีก ${missingCount} ช่อง) กรุณากรอกคำตอบให้ครบทุกช่องเพื่อสิทธิ์ในการส่งงานและรับตรวจประเมินจาก AI ครับ`;
+                warningDesc.className = "text-xs text-amber-700 mt-0.5";
+
+                headerGradeText.innerText = `ขาดอีก ${missingCount} ช่อง`;
+                headerBadge.classList.remove('hidden');
+            } else if (!membersOk) {
+                submitSec.classList.add('hidden');
+                warningSec.classList.remove('hidden');
+
+                warningSec.className = "no-print mb-8 p-5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-xs";
+                warningIcon.className = "w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center font-bold text-xl shadow-xs shrink-0";
+                warningIcon.innerHTML = '<i class="fa-solid fa-user-slash"></i>';
+
+                warningTitle.innerText = "ข้อมูลสมาชิกไม่ครบถ้วน";
+                warningTitle.className = "font-bold text-amber-900 text-base";
+                warningDesc.innerText = "นักเรียนตอบคำถามในตารางครบแล้วครับ แต่ระดับชั้นห้องเรียน หรือข้อมูลชื่อ-นามสกุล/เลขที่สมาชิกยังไม่ครบถ้วน กรุณากรอกข้อมูลสมาชิกให้ครบเพื่อส่งตรวจประเมินด้วย AI";
+                warningDesc.className = "text-xs text-amber-700 mt-0.5";
+
+                headerGradeText.innerText = "กรอกสมาชิกไม่ครบ";
+                headerBadge.classList.remove('hidden');
+            } else if (!evalData) {
+                submitSec.classList.add('hidden');
+                warningSec.classList.remove('hidden');
+
+                warningSec.className = "no-print mb-8 p-5 bg-indigo-50 border border-indigo-200 rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-xs";
+                warningIcon.className = "w-12 h-12 rounded-2xl bg-indigo-500 text-white flex items-center justify-center font-bold text-xl shadow-xs shrink-0";
+                warningIcon.innerHTML = '<i class="fa-solid fa-robot"></i>';
+
+                warningTitle.innerText = "กรอกข้อมูลครบถ้วนแล้ว!";
+                warningTitle.className = "font-bold text-indigo-900 text-base";
+                warningDesc.innerText = "นักเรียนตอบคำถามและระบุข้อมูลสมาชิกกลุ่มครบถ้วนแล้วครับ กรุณากดปุ่ม 'ตรวจการบ้านด้วย AI' ด้านล่าง เพื่อให้คุณครู AI ประเมินผลงานและลุ้นรับคะแนนผ่านเกณฑ์ขั้นต่ำ (80 คะแนนขึ้นไป) เพื่อส่งงาน";
+                warningDesc.className = "text-xs text-indigo-700 mt-0.5";
+
+                headerGradeText.innerText = "รอตรวจคำตอบ";
+                headerBadge.classList.remove('hidden');
+            } else {
+                const score = evalData.score || 0;
+                
+                if (score >= 80) {
+                    warningSec.classList.add('hidden');
+                    submitSec.classList.remove('hidden');
+
+                    document.getElementById('submit-score-text').innerText = `กลุ่มของนักเรียนทำตามเกณฑ์ครบถ้วน 100% และผ่านเกณฑ์แล้ว โดยได้รับคะแนน ${score}/100 (${evalData.grade}) ซึ่งผ่านคะแนนขั้นต่ำ 80 คะแนนเรียบร้อยแล้ว สามารถเลือกเซฟใบงานเป็นรูปภาพเพื่อบันทึกส่งครูได้เลยครับ`;
+                    headerGradeText.innerText = `🎉 ผ่านเกณฑ์ (${score} คะแนน)`;
+                    headerBadge.classList.remove('hidden');
+                } else {
+                    submitSec.classList.add('hidden');
+                    warningSec.classList.remove('hidden');
+
+                    warningSec.className = "no-print mb-8 p-5 bg-rose-50 border border-rose-200 rounded-2xl flex flex-col sm:flex-row items-center gap-4 shadow-xs";
+                    warningIcon.className = "w-12 h-12 rounded-2xl bg-rose-500 text-white flex items-center justify-center font-bold text-xl shadow-xs shrink-0";
+                    warningIcon.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
+
+                    warningTitle.innerText = `คะแนนไม่ถึงเกณฑ์ขั้นต่ำ (ได้รับ ${score}/100 คะแนน)`;
+                    warningTitle.className = "font-bold text-rose-900 text-base";
+                    warningDesc.innerText = `นักเรียนกรอกครบถ้วนแต่ได้รับเกียรติบัตรประเมินเกรด ${evalData.grade} ซึ่งยังไม่ผ่านเกณฑ์คะแนนขั้นต่ำ 80 คะแนนเพื่อส่งงาน ขอแนะนำให้ปรึกษากลุ่มเพื่อปรับปรุงเนื้อหาเพิ่มเติมตามคำติชมของครู AI ด้านล่าง แล้วลองกดตรวจใหม่อีกครั้งครับ!`;
+                    warningDesc.className = "text-xs text-rose-700 mt-0.5";
+
+                    headerGradeText.innerText = `ปรับปรุงใหม่ (${score} คะแนน)`;
+                    headerBadge.classList.remove('hidden');
+                }
+            }
+        }
+
+        // จัดจำนวนช่องสมาชิกกลุ่มขั้นต่ำ/ขั้นสูง
+        function adjustMemberCount(offset) {
+            const rows = Array.from(document.querySelectorAll('.member-row'));
+            const visibleRows = rows.filter(r => !r.classList.contains('hidden'));
+            
+            if (offset > 0) {
+                const hiddenRow = rows.find(r => r.classList.contains('hidden'));
+                if (hiddenRow) {
+                    hiddenRow.classList.remove('hidden');
+                    saveStudentsState();
+                    updateCriteriaStatus();
+                } else {
+                    showCustomModal('info', 'จำกัดการส่งงาน', 'ใบงานจำกัดเฉพาะสมาชิกกลุ่มละไม่เกิน 4 คนเท่านั้นครับ');
+                }
+            } else {
+                if (visibleRows.length > 1) {
+                    const lastVisible = visibleRows[visibleRows.length - 1];
+                    lastVisible.classList.add('hidden');
+                    lastVisible.querySelector('.member-name').value = '';
+                    lastVisible.querySelector('.member-no').value = '';
+                    saveStudentsState();
+                    updateCriteriaStatus();
+                } else {
+                    showCustomModal('info', 'คำเตือน', 'กลุ่มต้องมีสมาชิกอย่างน้อย 1 คนนะครับ');
+                }
+            }
+        }
+
+        // ยืนยันการเคลียร์ข้อมูลดราฟต์
+        function askClearDraftConfirmation() {
+            const modal = document.getElementById('feedback-modal');
+            const iconContainer = document.getElementById('modal-icon-container');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const btnGroup = document.getElementById('modal-buttons');
+
+            titleEl.innerText = "ล้างข้อมูลทั้งหมด?";
+            msgEl.innerText = "คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลคำตอบที่พิมพ์ไว้ทั้งหมดรวมถึงผลการประเมินโดย AI?";
+            
+            iconContainer.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-red-100 text-red-600";
+            iconContainer.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-2xl"></i>';
+
+            btnGroup.innerHTML = `
+                <button onclick="closeModal()" class="w-1/2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 px-4 rounded-xl transition text-sm">
+                    ยกเลิก
+                </button>
+                <button onclick="executeClearDraft()" class="w-1/2 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-xl transition text-sm">
+                    ยืนยันล้างข้อมูล
+                </button>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        // สั่งเคลียร์ร่างอย่างปลอดภัย
+        function executeClearDraft() {
+            inputKeys.forEach(key => StorageManager.removeItem('ai-learn-worksheet-' + key));
+            StorageManager.removeItem('ai-learn-worksheet-members');
+            StorageManager.removeItem('ai-learn-worksheet-classroom');
+            StorageManager.removeItem('ai-learn-worksheet-evaluation-result');
+            
+            document.querySelectorAll('textarea').forEach(t => {
+                t.value = '';
+                t.style.height = 'auto';
+            });
+            document.querySelectorAll('.member-name, .member-no').forEach(i => i.value = '');
+            const classInput = document.getElementById('class-room');
+            if (classInput) classInput.value = '';
+            
+            const aiSec = document.getElementById('ai-evaluation-section');
+            aiSec.classList.add('hidden');
+            document.getElementById('header-score-badge').classList.add('hidden');
+            document.getElementById('ai-score-badge').innerText = '-/100';
+            document.getElementById('ai-grade-badge').innerText = 'กำลังคำนวณ...';
+            document.getElementById('ai-overall-comment').innerText = '"กดปุ่ม \'ตรวจการบ้านด้วย AI\' ด้านล่าง เพื่อให้คุณครู AI ประเมินเนื้อหา คำศัพท์เฉพาะทางวิทยาศาสตร์คอมพิวเตอร์ และความสมบูรณ์ของแนวคิดปัญญาประดิษฐ์ให้คุณทันที!"';
+            document.getElementById('ai-evaluations-grid').innerHTML = `
+                <div class="p-4 bg-slate-950/10 rounded-xl border border-indigo-900/40 text-xs text-indigo-300 flex items-center justify-center h-24">
+                    ยังไม่มีข้อมูลการประเมิน
+                </div>
+            `;
+
+            document.getElementById('submit-section').classList.add('hidden');
+            updateProgress();
+            updateCriteriaStatus();
+            closeModal();
+            
+            setTimeout(() => {
+                showCustomModal('success', 'ล้างข้อมูลสำเร็จ', 'ข้อมูลการพิมพ์ทั้งหมดรวมถึงผลประเมิน AI ถูกรีเซ็ตเรียบร้อยแล้ว');
+            }, 100);
+        }
+
+        // แสดงผลลัพธ์ป๊อปอัปแจ้งเตือนกำหนดเอง
+        function showCustomModal(type, title, message) {
+            const modal = document.getElementById('feedback-modal');
+            const iconContainer = document.getElementById('modal-icon-container');
+            const titleEl = document.getElementById('modal-title');
+            const msgEl = document.getElementById('modal-message');
+            const btnGroup = document.getElementById('modal-buttons');
+
+            titleEl.innerText = title;
+            msgEl.innerText = message;
+
+            btnGroup.innerHTML = `
+                <button onclick="closeModal()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2 px-4 rounded-xl transition text-sm">
+                    ตกลง
+                </button>
+            `;
+
+            if (type === 'success') {
+                iconContainer.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-emerald-100 text-emerald-600";
+                iconContainer.innerHTML = '<i class="fa-solid fa-circle-check text-2xl"></i>';
+            } else if (type === 'info') {
+                iconContainer.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-blue-100 text-blue-600";
+                iconContainer.innerHTML = '<i class="fa-solid fa-circle-info text-2xl"></i>';
+            } else if (type === 'warn') {
+                iconContainer.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-amber-100 text-amber-600";
+                iconContainer.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-2xl"></i>';
+            } else {
+                iconContainer.className = "w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center bg-rose-100 text-rose-600";
+                iconContainer.innerHTML = '<i class="fa-solid fa-circle-exclamation text-2xl"></i>';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        // ปิด Modal แถบเตือน
+        function closeModal() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+        }
+
+        function closeImageModal() {
+            document.getElementById('image-preview-modal').classList.add('hidden');
+        }
+
+        // ส่งแบบฟอร์มตรวจสอบกับคลาวด์ปัญญาประดิษฐ์ (ครู AI)
+        async function evaluateAnswersWithAI() {
+            if (!isMemberInfoComplete()) {
+                showCustomModal('warn', 'ข้อมูลสมาชิกไม่ครบถ้วน', 'กรุณาระบุระดับชั้นห้องเรียน รวมถึงข้อมูลชื่อ-นามสกุล และเลขที่ของสมาชิกทุกคนในกลุ่มให้ครบถ้วนก่อนส่งให้คุณครู AI ตรวจประเมินครับ');
+                return;
+            }
+
+            const data = {};
+            let isAnyAnswerProvided = false;
+
+            inputKeys.forEach(key => {
+                const answer = (StorageManager.getItem('ai-learn-worksheet-' + key) || '').trim();
+                data[key] = answer;
+                if (answer !== '') {
+                    isAnyAnswerProvided = true;
+                }
+            });
+
+            if (!isAnyAnswerProvided) {
+                showCustomModal('warn', 'กรุณาระบุข้อมูลก่อน', 'นักเรียนจำเป็นต้องเริ่มพิมพ์คำตอบในใบกิจกรรมอย่างน้อย 1 ช่องก่อนครับ คุณครู AI จึงจะเริ่มตรวจผลงานได้');
+                return;
+            }
+
+            const btn = document.getElementById('btn-ai-evaluate');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> ครู AI กำลังอ่านคำตอบของคุณ...';
+
+            const aiSec = document.getElementById('ai-evaluation-section');
+            aiSec.classList.remove('hidden');
+            document.getElementById('ai-overall-comment').innerText = 'ระบบเชื่อมต่อกับคลาวด์ปัญญาประดิษฐ์เพื่อวิเคราะห์สาระสำคัญ กรุณารอสักครู่...';
+            aiSec.scrollIntoView({ behavior: 'smooth' });
+
+            const systemPrompt = `คุณคือ "ครูคอมพิวเตอร์อัจฉริยะ" ผู้เชี่ยวชาญด้านวิทยาการคอมพิวเตอร์และปัญญาประดิษฐ์ในประเทศไทย 
+หน้าที่ของคุณคือการให้ข้อแนะนำที่เป็นประโยชน์ สร้างกำลังใจ และให้คะแนนเชิงประเมินในระดับชั้นมัธยมศึกษาปีที่ 6 แก่ใบงาน "ใบกิจกรรมที่ 3.2 AI เรียนรู้อย่างไร"
+คุณต้องตอบกลับข้อมูลเป็นรูปแบบ JSON ตาม Schema ที่กำหนดไว้อย่างถูกต้องและเป็นภาษาไทยเท่านั้น โดยต้องมีองค์ประกอบ:
+1. score (ตัวเลขคะแนน 0 ถึง 100)
+2. grade (เช่น "ดีเยี่ยม (A)", "ดี (B)", "ผ่านเกณฑ์ (C)", "ต้องปรับปรุง (D)")
+3. overallComment (บทวิจารณ์เชิงบวกและเทคนิคเสริมความรู้ในวิชาวิทยาการคำนวณที่สร้างแรงบันดาลใจ มีชีวิตชีวา เหมือนครูพูดกับนักเรียน ม.6)
+4. evaluations (อาร์เรย์ของการรีวิวข้อคำถาม โดยมีฟิลด์ category, rating, feedback)
+
+กติกาพิเศษเกี่ยวกับเกณฑ์ความเข้มงวด:
+- หากนักเรียนเขียนรายละเอียดข้อมูลครบถ้วน มีการอธิบายความสัมพันธ์ของการจับคู่อย่างชัดเจน ละเอียดลออ และตรงประเด็น จึงจะได้คะแนน 80 คะแนนขึ้นไป
+- หากนักเรียนเขียนมาเพียง 1-2 ประโยคสั้นๆ ไม่มีคำสำคัญทางวิชาการ หรือทิ้งคำตอบว่างไว้หลายช่อง คะแนนไม่ควรเกิน 70 คะแนน`;
+
+            const userQuery = `นี่คือคำตอบใบกิจกรรมของนักเรียน ม.6:
+[คำถามที่ 1: ความสามารถของแอปพลิเคชัน]
+- AutoDraw: ${data['cap-autodraw'] || '(ไม่ได้ระบุ)'}
+- Voice Notes: ${data['cap-voice'] || '(ไม่ได้ระบุ)'}
+- Google Translate: ${data['cap-translate'] || '(ไม่ได้ระบุ)'}
+- Luxand: ${data['cap-luxand'] || '(ไม่ได้ระบุ)'}
+
+[คำถามที่ 2: การเรียนรู้จาก ข้อมูลเข้า (Input) -> ข้อมูลออก (Output)]
+- AutoDraw: ${data['learn-autodraw'] || '(ไม่ได้ระบุ)'}
+- Voice Notes: ${data['learn-voice'] || '(ไม่ได้ระบุ)'}
+- Google Translate: ${data['learn-translate'] || '(ไม่ได้ระบุ)'}
+- Luxand: ${data['learn-luxand'] || '(ไม่ได้ระบุ)'}
+
+[คำถามที่ 3: ประโยชน์ในชีวิตประจำวัน]
+- AutoDraw: ${data['use-autodraw'] || '(ไม่ได้ระบุ)'}
+- Voice Notes: ${data['use-voice'] || '(ไม่ได้ระบุ)'}
+- Google Translate: ${data['use-translate'] || '(ไม่ได้ระบุ)'}
+- Luxand: ${data['use-luxand'] || '(ไม่ได้ระบุ)'}
+
+[คำสรุปความคิดรวบยอด: AI คืออะไร และทำงานอย่างไร]
+- คำตอบกลุ่ม: ${data['conclude'] || '(ไม่ได้ระบุ)'}
+
+เกณฑ์ตรวจทางวิทยาการคำนวณ:
+- สำหรับ Input/Output เรียนรู้ของ AutoDraw: Input คือ พิกัดลายเส้น/จุดลากวาดด้วยมือ, Output คือ ไอคอน/ภาพสำเร็จรูปที่ AI แนะนำว่าเหมือนที่สุด
+- สำหรับ Voice Notes: Input คือ คลื่นเสียงพูด, Output คือ ข้อความอักษร
+- สำหรับ Google Translate: Input คือ ข้อความ/ภาพถ่าย/เสียงคำศัพท์, Output คือ คำแปล/ประโยคเสียงสังเคราะห์
+- สำหรับ Luxand: Input คือ พิกเซลภาพใบหน้าคน, Output คือ การตรวจจับระบุเพศ อายุ จุดเด่นของใบหน้า หรือใบหน้าของบุคคล
+- สำหรับ สรุป AI: AI คือปัญญาประดิษฐ์ที่เกิดจากการฝึกหัดเรียนรู้ข้อมูลด้วย Machine Learning โดยจำลองความฉลาดของมนุษย์เพื่อคาดการณ์สิ่งต่างๆ`;
+
+            const apiKey = ""; // ตัวแปรคีย์รันไทม์จำลอง
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+            const responseSchema = {
+                type: "OBJECT",
+                properties: {
+                    score: { type: "INTEGER" },
+                    grade: { type: "STRING" },
+                    overallComment: { type: "STRING" },
+                    evaluations: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                category: { type: "STRING" },
+                                rating: { type: "STRING" },
+                                feedback: { type: "STRING" }
+                            },
+                            required: ["category", "rating", "feedback"]
+                        }
+                    }
+                },
+                required: ["score", "grade", "overallComment", "evaluations"]
+            };
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: responseSchema
+                },
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            let attempt = 0;
+            const maxAttempts = 3;
+            let success = false;
+            let resultData = null;
+
+            while (attempt < maxAttempts && !success) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        const candidate = result.candidates?.[0];
+                        if (candidate && candidate.content?.parts?.[0]?.text) {
+                            const text = candidate.content.parts[0].text;
+                            resultData = JSON.parse(text);
+                            success = true;
+                        }
+                    }
+                } catch (err) {
+                    console.debug("Fetch attempt failed. Retrying in background...", err);
+                }
+                
+                if (!success) {
+                    attempt++;
+                    await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+                }
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = originalHTML;
+
+            if (success && resultData) {
+                StorageManager.setItem('ai-learn-worksheet-evaluation-result', JSON.stringify(resultData));
+                renderEvaluationResults(resultData);
+                updateCriteriaStatus();
+                showCustomModal('success', 'ตรวจสำเร็จแล้ว!', `ครู AI ประเมินใบงานเรียบร้อยแล้วครับ! กลุ่มนักเรียนได้รับคะแนน ${resultData.score}/100`);
+            } else {
+                showCustomModal('error', 'ระบบหนาแน่น', 'ไม่สามารถเชื่อมต่อคลาวด์วิเคราะห์ได้ในขณะนี้ กรุณากดลองอีกครั้งหนึ่งครับ');
+                document.getElementById('ai-overall-comment').innerText = 'ไม่สามารถดึงข้อมูลการประเมินได้ในขณะนี้ กรุณาลองตรวจสอบสัญญาณเครือข่ายและกด "ตรวจการบ้านด้วย AI" อีกครั้ง';
+            }
+        }
+
+        // จัดพิมพ์การ์ดประเมินผล AI ลงแผงตรวจคำตอบ
+        function renderEvaluationResults(evalData) {
+            document.getElementById('ai-score-badge').innerText = `${evalData.score}/100`;
+            document.getElementById('ai-grade-badge').innerText = evalData.grade;
+            document.getElementById('ai-overall-comment').innerText = `"${evalData.overallComment}"`;
+
+            const headerScoreCircle = document.getElementById('header-score-circle');
+            const headerBadge = document.getElementById('header-score-badge');
+
+            headerScoreCircle.innerText = `${evalData.score}`;
+            headerBadge.classList.remove('hidden');
+
+            const grid = document.getElementById('ai-evaluations-grid');
+            grid.innerHTML = '';
+
+            evalData.evaluations.forEach(item => {
+                const badgeColor = getRatingBadgeClass(item.rating);
+                
+                const card = document.createElement('div');
+                card.className = "p-4 rounded-xl bg-slate-900/40 border border-indigo-900/60 flex flex-col justify-between";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-bold text-xs text-white">${item.category}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${badgeColor}">${item.rating}</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">${item.feedback}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // คืนค่าสีระดับการประเมินย่อย
+        function getRatingBadgeClass(rating) {
+            const r = rating.toLowerCase();
+            if (r.includes('ดีมาก') || r.includes('ยอดเยี่ยม') || r.includes('ผ่านเกณฑ์ดี') || r.includes('ผ่าน')) {
+                return "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+            } else if (r.includes('พอใช้')) {
+                return "bg-sky-500/20 text-sky-300 border border-sky-500/30";
+            } else {
+                return "bg-amber-500/20 text-amber-300 border border-amber-500/30";
+            }
+        }
+
+        // ฟังก์ชันสั่งแคปเจอร์หน้าเว็บและกู้คืน Inline Height ก่อนส่งแปลงภาพเป็น PNG
+        async function captureAndShowSubmitModal() {
+            showCustomModal('info', 'กำลังสร้างรูปภาพ...', 'กำลังประมวลผลวาดโครงสร้างเว็บไซต์ใบงานทั้งหมดแบบละเอียด เพื่อไม่ให้ตัวหนังสือทับกัน กรุณารอประมาณ 3-5 วินาทีครับ...');
+            
+            setTimeout(async () => {
+                const target = document.getElementById('capture-area');
+                const clone = target.cloneNode(true);
+                
+                clone.style.position = 'absolute';
+                clone.style.left = '-9999px';
+                clone.style.top = '0';
+                clone.style.width = target.offsetWidth + 'px';
+                clone.style.height = 'auto';
+                clone.style.zIndex = '-100';
+                document.body.appendChild(clone);
+                
+                // แปลงค่า Input เป็น Span เพื่อไม่ให้โดนตัดในผลงานภาพเซฟสำเร็จ
+                clone.querySelectorAll('input').forEach(input => {
+                    const span = document.createElement('span');
+                    span.className = "inline-block border-b border-slate-300 py-1 font-bold text-slate-800 text-sm min-h-[24px] px-2";
+                    span.innerText = input.value.trim() !== '' ? input.value : '(ไม่ได้ระบุ)';
+                    input.parentNode.replaceChild(span, input);
+                });
+
+                // แปลง Textarea เป็น Div เพื่อให้สระภาษาไทยและบรรทัดไม่ขาดหายใน canvas
+                clone.querySelectorAll('textarea').forEach(textarea => {
+                    const div = document.createElement('div');
+                    div.className = "w-full p-2.5 text-slate-700 bg-slate-50/50 border border-slate-100 rounded-lg text-xs whitespace-pre-wrap break-words leading-relaxed min-h-[100px] h-auto";
+                    div.innerText = textarea.value.trim() !== '' ? textarea.value : '(ไม่ได้ระบุ)';
+                    textarea.parentNode.replaceChild(div, textarea);
+                });
+
+                await document.fonts.ready;
+
+                try {
+                    const canvas = await html2canvas(clone, {
+                        scale: 2, // สเกลระดับคมชัด 2 เท่า
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff',
+                        logging: false
+                    });
+                    
+                    const imgData = canvas.toDataURL('image/png');
+                    const previewImg = document.getElementById('captured-worksheet-image');
+                    previewImg.src = imgData;
+                    
+                    const downloadBtn = document.getElementById('btn-download-image');
+                    downloadBtn.href = imgData;
+                    
+                    const classroom = (document.getElementById('class-room').value || '').trim() || '6';
+                    let leadStudentName = '';
+                    const firstStudentInput = document.querySelector('.member-row:not(.hidden) .member-name');
+                    if (firstStudentInput && firstStudentInput.value.trim() !== '') {
+                        leadStudentName = '_' + firstStudentInput.value.trim().split(' ')[0];
+                    }
+                    downloadBtn.download = `ใบกิจกรรม_3.2_ม6_${classroom}${leadStudentName}.png`;
+                    
+                    document.body.removeChild(clone);
+                    closeModal();
+                    document.getElementById('image-preview-modal').classList.remove('hidden');
+                } catch (err) {
+                    console.error("Capture failed:", err);
+                    if (document.body.contains(clone)) {
+                        document.body.removeChild(clone);
+                    }
+                    closeModal();
+                    showCustomModal('error', 'สร้างรูปภาพผิดพลาด', 'ไม่สามารถแปลงโครงสร้างหน้าเว็บเป็นรูปภาพได้ในขณะนี้ กรุณาลองตรวจสอบสัญญาณเครือข่ายแล้วกดบันทึกส่งงานอีกครั้งครับ');
+                }
+            }, 600);
+        }
+    </script>
+</body>
+</html>
